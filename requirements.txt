@@ -1,0 +1,12 @@
+# Dependências do pipeline de visão do WALL-E.
+#   pip install -r requirements.txt
+
+# Funciona no OpenCV 4.8+ e no 5.x — o detector padrão (YuNet) existe nos dois.
+#
+# Atenção se você for usar --detector haar: o OpenCV 5.0 removeu o
+# CascadeClassifier e não distribui mais os XML de cascade. Haar só roda no 4.x:
+#     pip install "opencv-python>=4.8,<5"
+opencv-python>=4.8
+
+# numpy já vem como dependência do opencv-python; declarado por clareza.
+numpy>=1.21

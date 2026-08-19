@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Saídas geradas pelas ferramentas de diagnóstico
+amostras-camera/
+quadro_*.png
+camera-info.txt
