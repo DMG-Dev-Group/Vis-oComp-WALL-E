@@ -2,8 +2,9 @@
 
 Frente de **visão computacional** da réplica funcional do WALL-E (LARP / SH — UNDB, São Luís/MA).
 
-> **Status:** levantamento. Nada de arquitetura foi fechado ainda — a definição
-> depende de (a) identificar o módulo de câmera do olho e (b) mapear os servos.
+> **Status:** levantamento. A câmera do olho já foi identificada — é **USB (UVC)**,
+> o que obriga um computador Linux embarcado. Falta definir o objetivo de CV e
+> a plataforma de processamento.
 
 ## Contexto
 
@@ -22,16 +23,28 @@ corpo impresso já bastante ocupado.
 | [`docs/HANDOFF-HARDWARE.md`](docs/HANDOFF-HARDWARE.md) | Handoff técnico da sessão anterior — inventário, arquitetura de MCUs, pinagem, protocolo UART, pendências |
 | [`docs/OBSERVACOES-FOTOS.md`](docs/OBSERVACOES-FOTOS.md) | O que foi confirmado / refutado por inspeção das fotos internas |
 
-## Restrições herdadas (não negociáveis)
+## Ferramentas
 
-- **Arduino Uno está fora** para qualquer processamento de imagem — 2 KB SRAM, 16 MHz.
+| Script | Uso |
+|---|---|
+| [`tools/identificar_camera.sh`](tools/identificar_camera.sh) | Lê o que a câmera **declara**: chipset, formatos, resoluções, FPS |
+| [`tools/testar_camera.py`](tools/testar_camera.py) | Mede o que ela **entrega de fato**, por modo, e salva amostras |
+
+Basta plugar o módulo em qualquer PC com Linux — não precisa do robô ligado.
+
+## Restrições (não negociáveis)
+
+- **A câmera é USB/UVC** → exige computador Linux embarcado. Uno e ESP32 não
+  têm USB host; não é questão de otimizar firmware.
+- **Arduino Uno está fora** para processamento de imagem — 2 KB SRAM, 16 MHz.
 - **SPI de hardware do Uno indisponível** — o Motor Shield ocupa D11/D12/D13.
-- **ESP32 do painel já está comprometido** com o display. Não acumula captura + CV.
+- **A USART do Uno é única e já está reservada** para o ESP32 do painel.
+  Ligar o SBC via USB no Uno conflita. Ver `OBSERVACOES-FOTOS.md` §5.
 - Espaço interno e dissipação térmica são restrições reais, não teóricas.
 
 ## Próximos passos
 
-1. Identificar o módulo do olho direito (modelo, interface, se já está ligado a algo).
-2. Mapear os servos: quantidade, canais no PCA9685, função de cada um.
-3. Definir o objetivo de CV — isso determina toda a arquitetura.
-4. Decidir onde processa: onboard (RPi / ESP32-CAM) vs. offboard (streaming via WiFi).
+1. **Verificar a emenda do cabo USB da câmera** — risco de falha intermitente.
+2. **Caracterizar a câmera** com os scripts de `tools/`.
+3. **Definir o objetivo de CV** — determina a plataforma e o pipeline.
+4. **Medir**: vão livre interno para o SBC, tensões e correntes dos bucks.
